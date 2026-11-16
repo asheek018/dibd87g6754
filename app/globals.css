@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: var(--font-outfit-family), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, Cambria, serif;
+
+  /* Surfaces: warm near-black, tinted toward the plum brand hue */
+  --color-ink: #0e0a0c;
+  --color-ink-2: #141012;
+  --color-surface: #1a1417;
+  --color-surface-2: #221a1e;
+  --color-line: rgba(255, 236, 244, 0.09);
+  --color-line-strong: rgba(255, 236, 244, 0.18);
+
+  /* Text */
+  --color-cream: #f7efe9;
+  --color-muted: #b7a9b0;
+  --color-subtle: #8a7b83;
+
+  /* Digital Inventory BD brand colour: #50253B (brand-600) */
+  --color-brand-50: #f9f1f5;
+  --color-brand-100: #f1dfe8;
+  --color-brand-200: #e4bed2;
+  --color-brand-300: #d392b3;
+  --color-brand-400: #bf6995;
+  --color-brand-500: #93436c;
+  --color-brand-600: #50253b;
+  --color-brand-700: #3f1c2e;
+  --color-brand-800: #321524;
+  --color-brand-900: #240f1a;
+  --color-brand-950: #16080f;
+  --color-brand: #50253b;
+
+  /* Warm sand accent, used sparingly for highlights */
+  --color-sand: #ecc9a8;
+  --color-sand-soft: #f5e1cd;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+    -webkit-tap-highlight-color: rgba(191, 105, 149, 0.25);
+  }
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-300);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+}
+
+@layer components {
+/* Section spacing scales with the viewport */
+.section-y {
+  padding-block: clamp(4.5rem, 9vw, 8.5rem);
+}
+.container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+/* Subtle film grain to keep large dark areas from looking flat */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 1px gradient border for cards: wrap content in an element with this class */
+.gradient-border {
+  position: relative;
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(135deg, rgba(211, 146, 179, 0.55), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.04) 70%, rgba(236, 201, 168, 0.35)) border-box;
+  border: 1px solid transparent;
+}
+
+/* Serif italic accent words in headings */
+.accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background: linear-gradient(100deg, var(--color-brand-200), var(--color-sand) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+}
+
+/* Long-form content written in the dashboard (articles, service pages) */
+.prose-content {
+  color: var(--color-muted);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+.prose-content > * + * {
+  margin-top: 1.15em;
+}
+.prose-content h2,
+.prose-content h3,
+.prose-content h4 {
+  color: var(--color-cream);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  scroll-margin-top: 7rem;
+}
+.prose-content h2 {
+  margin-top: 2.2em;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+.prose-content h3 {
+  margin-top: 1.8em;
+  font-size: 1.3rem;
+}
+.prose-content h4 {
+  margin-top: 1.5em;
+  font-size: 1.1rem;
+}
+.prose-content > :first-child {
+  margin-top: 0;
+}
+.prose-content strong {
+  color: var(--color-cream);
+  font-weight: 600;
+}
+.prose-content a {
+  color: var(--color-brand-200);
+  text-decoration: underline;
+  text-decoration-color: rgba(211, 146, 179, 0.45);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+.prose-content a:hover {
+  color: var(--color-sand);
+}
+.prose-content ul,
+.prose-content ol {
+  padding-left: 1.3em;
+}
+.prose-content ul {
+  list-style: disc;
+}
+.prose-content ol {
+  list-style: decimal;
+}
+.prose-content li + li {
+  margin-top: 0.45em;
+}
+.prose-content li::marker {
+  color: var(--color-brand-300);
+}
+.prose-content blockquote {
+  border-left: 3px solid var(--color-brand-400);
+  padding-left: 1.1em;
+  color: var(--color-cream);
+  font-style: italic;
+}
+.prose-content code {
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.1em 0.4em;
+  font-size: 0.9em;
+}
+.prose-content figure {
+  margin-block: 2em;
+}
+.prose-content figcaption {
+  margin-top: 0.6em;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-subtle);
+}
+}
+
+/* Pause marquee on hover */
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .animate-float {
+    animation: none !important;
+  }
+}
