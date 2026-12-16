@@ -103,7 +103,7 @@ export function Footer({
 
       <div className="container-x pb-10 pt-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <Link href="/" aria-label={`${brand.name} home`} className="inline-block rounded-lg">
               <Logo name={brand.name} />
             </Link>
@@ -114,7 +114,7 @@ export function Footer({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:col-span-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.45fr)]">
             {services.length > 0 && (
               <nav aria-label="Services" className="col-span-2 md:col-span-1">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-subtle">Services</h3>
@@ -155,41 +155,55 @@ export function Footer({
             </nav>
             <div className="col-span-2 md:col-span-1">
               <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-subtle">Contact</h3>
-              <ul className="mt-5 grid gap-3 text-cream/85">
+              <ul className="mt-5 grid gap-3 text-sm text-cream/85">
                 {showEmail && (
                   <li>
-                    <a href={`mailto:${brand.email}`} className="inline-flex items-center gap-2 break-all transition-colors hover:text-sand">
-                      <Mail className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
-                      {brand.email}
+                    <a
+                      href={`mailto:${brand.email}`}
+                      className="inline-flex items-start gap-2 break-words transition-colors hover:text-sand"
+                    >
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
+                      <span>{brand.email}</span>
                     </a>
                   </li>
                 )}
                 {showPhone && (
                   <li>
-                    <a href={telHref(brand.phone)} className="inline-flex items-center gap-2 transition-colors hover:text-sand">
+                    <a
+                      href={telHref(brand.phone)}
+                      className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-sand"
+                    >
                       <Phone className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
-                      {brand.phone}
+                      <span>{brand.phone}</span>
                     </a>
                   </li>
                 )}
                 {wa && (
                   <li>
-                    <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-sand">
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-sand"
+                    >
                       <WhatsAppIcon className="h-4 w-4 shrink-0 text-brand-300" />
-                      WhatsApp chat
+                      <span>WhatsApp chat</span>
                     </a>
                   </li>
                 )}
                 {brand.office && (
                   <li className="inline-flex items-start gap-2">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
-                    {brand.office}
+                    <span>{brand.office}</span>
                   </li>
                 )}
                 <li>
-                  <Link href="/contact" className="inline-flex items-center gap-2 font-medium text-brand-200 transition-colors hover:text-sand">
-                    Send us a message
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 whitespace-nowrap font-medium text-brand-200 transition-colors hover:text-sand"
+                  >
+                    <span>Send us a message</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 </li>
               </ul>
