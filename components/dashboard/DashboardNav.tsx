@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, FileText, Inbox, LayoutDashboard, Loader2, LogOut, Menu, Users, X } from "lucide-react";
+import { ExternalLink, FileText, Image as ImageIcon, Inbox, LayoutDashboard, LayoutTemplate, Loader2, LogOut, Menu, Users, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/pages", label: "Pages & layout", icon: LayoutTemplate },
   { href: "/dashboard/content", label: "Website content", icon: FileText },
+  { href: "/dashboard/media", label: "Media library", icon: ImageIcon },
   { href: "/dashboard/messages", label: "Messages", icon: Inbox },
   { href: "/dashboard/users", label: "Users", icon: Users },
 ];

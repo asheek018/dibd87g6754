@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { TrendingUp } from "lucide-react";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/Button";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { caseStudyHref, hasCaseStudyPage } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -22,13 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CaseStudiesPage() {
   await connection();
-  const { pages, caseStudies } = await getSiteContent();
+  const { content, layouts } = await getSiteData();
+  const { pages, caseStudies } = content;
   const crumbs: Crumb[] = [
     { name: "Home", path: "/" },
     { name: "Case studies", path: PATH },
   ];
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -84,8 +85,8 @@ export default async function CaseStudiesPage() {
           ))}
         </div>
       </section>
-
-      <ContactCta title="Want results like these?" />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.caseStudies} content={content} main={main} />;
 }

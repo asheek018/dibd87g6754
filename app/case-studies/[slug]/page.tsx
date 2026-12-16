@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { TrendingUp } from "lucide-react";
 import { Markdown } from "@/components/content/Markdown";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { findCaseStudy } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, caseStudySchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CaseStudyPage({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const study = findCaseStudy(content, slug);
   if (!study) notFound();
 
@@ -49,7 +49,7 @@ export default async function CaseStudyPage({ params }: Props) {
   ];
   const description = study.seoDescription || study.description;
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -89,7 +89,8 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
         </div>
       </article>
-      <ContactCta title="Want results like these?" />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.caseStudy} content={content} main={main} />;
 }

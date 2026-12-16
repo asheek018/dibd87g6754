@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Markdown } from "@/components/content/Markdown";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ContactButton } from "@/components/contact/ContactButton";
 import { Button } from "@/components/ui/Button";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { findServicePage, servicePageLinks } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, serviceSchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ServicePage({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const page = findServicePage(content, slug);
   if (!page) notFound();
 
@@ -51,7 +52,7 @@ export default async function ServicePage({ params }: Props) {
   const others = servicePageLinks(content).filter((s) => s.href !== path);
   const description = page.seoDescription || page.excerpt;
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -62,9 +63,9 @@ export default async function ServicePage({ params }: Props) {
       />
       <PageHero crumbs={crumbs} eyebrow={page.name} title={page.h1} intro={page.excerpt}>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button href="/contact" variant="secondary" size="lg">
+          <ContactButton variant="secondary" size="lg" service={page.name} source="service_page">
             Get a free consultation
-          </Button>
+          </ContactButton>
           <Button href="/#pricing" variant="ghost" size="lg">
             See pricing
           </Button>
@@ -121,8 +122,8 @@ export default async function ServicePage({ params }: Props) {
           </aside>
         </div>
       </section>
-
-      <ContactCta title={`Let's talk about ${page.name.toLowerCase()}`} label="Request a free review" />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.service} content={content} topic={page.name} main={main} />;
 }

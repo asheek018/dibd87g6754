@@ -1,16 +1,17 @@
-import { Button } from "@/components/ui/Button";
+import { ContactButton } from "@/components/contact/ContactButton";
 
 /** Closing call to action used at the end of inner pages. */
 export function ContactCta({
   title = "Ready to grow your business online?",
   text = "Tell us about your goals and we'll reply with honest next steps — usually within one business day.",
-  href = "/contact",
   label = "Talk to our team",
+  topic,
 }: {
   title?: string;
   text?: string;
-  href?: string;
   label?: string;
+  /** Service or plan the visitor is reading about; pre-fills the contact popup. */
+  topic?: string;
 }) {
   return (
     <section aria-labelledby="page-cta-title" className="section-y relative">
@@ -25,9 +26,9 @@ export function ContactCta({
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-brand-100/80 sm:text-lg">{text}</p>
           <div className="mt-8 flex justify-center">
-            <Button href={href} variant="secondary" size="lg">
+            <ContactButton variant="secondary" size="lg" service={topic} source="page_cta">
               {label}
-            </Button>
+            </ContactButton>
           </div>
         </div>
       </div>

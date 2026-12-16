@@ -9,11 +9,13 @@ export function Modal({
   onClose,
   title,
   children,
+  size = "md",
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  size?: "md" | "lg" | "xl";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -31,7 +33,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // click on backdrop
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-cream shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className={`m-auto w-[calc(100%-2rem)] ${size === "xl" ? "max-w-5xl" : size === "lg" ? "max-w-2xl" : "max-w-md"} max-h-[calc(100dvh-2rem)] rounded-2xl border border-line bg-surface p-0 text-cream shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm`}
       style={{ overscrollBehavior: "contain" }}
     >
       {open && (

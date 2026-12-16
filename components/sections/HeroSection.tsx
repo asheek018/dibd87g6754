@@ -1,12 +1,20 @@
 import { Sparkles } from "lucide-react";
 import { Marquee } from "@/components/sections/LogoTicker";
-import { Button } from "@/components/ui/Button";
+import { CtaButton } from "@/components/contact/ContactButton";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { Reveal } from "@/components/ui/Reveal";
 import type { HeroContent } from "@/lib/content/types";
 
 export function HeroSection({ hero }: { hero: HeroContent }) {
   return (
     <section aria-labelledby="hero-title" className="grain relative isolate overflow-hidden pb-16 pt-36 sm:pt-44 lg:pb-20 lg:pt-48">
+      {hero.backgroundImage && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20">
+          {/* Decorative background: loaded eagerly because it sits behind the first screen. */}
+          <SmartImage src={hero.backgroundImage} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/70 to-ink" />
+        </div>
+      )}
       {/* Glowing plum arc */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-0 h-[38rem] w-[70rem] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(closest-side,rgba(147,67,108,0.55),rgba(80,37,59,0.25)_55%,transparent)] blur-2xl" />
@@ -37,17 +45,21 @@ export function HeroSection({ hero }: { hero: HeroContent }) {
         </Reveal>
 
         <Reveal delay={0.18} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button href={hero.primaryCtaHref} variant="primary" size="lg" className="w-full sm:w-auto">
-            {hero.primaryCtaLabel}
-          </Button>
-          <Button href={hero.secondaryCtaHref} variant="ghost" size="lg" className="w-full sm:w-auto">
-            {hero.secondaryCtaLabel}
-          </Button>
+          {hero.primaryCtaLabel && (
+            <CtaButton href={hero.primaryCtaHref} variant="primary" size="lg" className="w-full sm:w-auto" source="hero">
+              {hero.primaryCtaLabel}
+            </CtaButton>
+          )}
+          {hero.secondaryCtaLabel && (
+            <CtaButton href={hero.secondaryCtaHref} variant="ghost" size="lg" className="w-full sm:w-auto" source="hero">
+              {hero.secondaryCtaLabel}
+            </CtaButton>
+          )}
         </Reveal>
       </div>
 
       <Reveal delay={0.26} className="relative mt-20 sm:mt-28">
-        <Marquee />
+        <Marquee items={hero.capabilities} />
       </Reveal>
     </section>
   );

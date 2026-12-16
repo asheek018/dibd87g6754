@@ -16,7 +16,7 @@ export default async function ContentIndexPage() {
     <>
       <PageHeader
         title="Website content"
-        description="Edit the text, links, images and lists shown on the homepage. Changes go live as soon as you save."
+        description="Edit the text, links, images and lists used across the website. To arrange pages or add new blocks, use Pages & layout. Changes go live as soon as you save."
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {sections.map((s) => (

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { ContactButton } from "@/components/contact/ContactButton";
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
-import type { FaqItem } from "@/lib/content/types";
+import type { FaqItem, HeadingsContent } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
-export function FAQSection({ faqs }: { faqs: FaqItem[] }) {
+export function FAQSection({ faqs, headings }: { faqs: FaqItem[]; headings: HeadingsContent }) {
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
   if (faqs.length === 0) return null;
 
@@ -20,19 +21,16 @@ export function FAQSection({ faqs }: { faqs: FaqItem[] }) {
             <SectionHeading
               id="faq-title"
               align="center"
-              eyebrow="FAQ"
-              title={
-                <>
-                  Frequently <span className="accent">asked</span> questions
-                </>
-              }
+              eyebrow={headings.faqEyebrow}
+              title={<AccentText text={headings.faqTitle} />}
+              intro={headings.faqIntro || undefined}
             />
             <Reveal delay={0.1} className="mt-6 hidden text-center lg:block">
               <p className="text-muted">Still have a question?</p>
               <div className="mt-4">
-                <Button href="/#contact" variant="ghost">
+                <ContactButton variant="ghost" source="faq">
                   Talk to us
-                </Button>
+                </ContactButton>
               </div>
             </Reveal>
           </div>

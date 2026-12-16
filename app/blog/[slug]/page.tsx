@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CalendarDays, Clock, UserRound } from "lucide-react";
 import { Markdown, readingTime } from "@/components/content/Markdown";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
 import { BlogSection } from "@/components/sections/BlogSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { findPost, formatDate, relatedPosts } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { blogPostingSchema, breadcrumbSchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const post = findPost(content, slug);
   if (!post) notFound();
 
@@ -55,7 +55,7 @@ export default async function BlogPostPage({ params }: Props) {
   const description = post.seoDescription || post.description;
   const related = relatedPosts(content, post);
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -122,8 +122,8 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         </section>
       )}
-
-      <ContactCta />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.post} content={content} main={main} />;
 }

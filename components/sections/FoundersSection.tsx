@@ -1,4 +1,7 @@
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal } from "@/components/ui/Reveal";
+import { SmartImage } from "@/components/ui/SmartImage";
+import type { HeadingsContent, WhyItem } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 /* ---------- small drawn illustrations (no external images) ---------- */
@@ -96,14 +99,12 @@ function TargetArt() {
   );
 }
 
-const CARDS = [
-  { title: "We use real data, not guesswork", text: "Every campaign is tracked, tested and optimized against numbers that matter.", art: <ChartArt />, span: "lg:col-span-7" },
-  { title: "Transparent reporting", text: "Clear monthly reports and no hidden fees.", art: <ReportArt />, span: "lg:col-span-5" },
-  { title: "Experience across industries", text: "Playbooks proven across the sectors our clients work in.", art: <IndustriesArt />, span: "lg:col-span-5" },
-  { title: "Client-first approach", text: "Your goals become our KPIs, from day one.", art: <TargetArt />, span: "lg:col-span-7" },
-];
+const ARTS = [<ChartArt key="a" />, <ReportArt key="b" />, <IndustriesArt key="c" />, <TargetArt key="d" />];
+// Alternating wide/narrow cards: 7+5, 5+7, …
+const SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
 
-export function FoundersSection() {
+/** "Why choose us": heading and cards from the dashboard (Website content → Why choose us). */
+export function FoundersSection({ headings, items }: { headings: HeadingsContent; items: WhyItem[] }) {
   return (
     <section id="about" aria-labelledby="about-title" className="section-y relative">
       <div className="container-x">
@@ -111,7 +112,7 @@ export function FoundersSection() {
           <Reveal className="lg:col-span-4 lg:pt-3">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">
               <span className="h-1.5 w-1.5 rounded-full bg-sand" aria-hidden="true" />
-              Why choose us
+              {headings.whyEyebrow}
             </span>
           </Reveal>
           <Reveal delay={0.06} className="lg:col-span-8">
@@ -119,22 +120,25 @@ export function FoundersSection() {
               id="about-title"
               className="text-[clamp(1.75rem,3.6vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-cream"
             >
-              We partner with ambitious teams <span className="accent">at home and abroad</span>, helping them{" "}
-              <span className="accent">grow their brands</span> and their business <span className="accent">online.</span>
+              <AccentText text={headings.whyTitle} />
             </h2>
           </Reveal>
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
-          {CARDS.map((card, i) => (
-            <Reveal key={card.title} delay={0.05 * i} className={card.span}>
+          {items.map((card, i) => (
+            <Reveal key={card.id} delay={0.05 * i} className={items.length === 1 ? "lg:col-span-12" : SPANS[i % SPANS.length]}>
               <article className="gradient-border group relative flex h-full flex-col overflow-hidden p-5 sm:p-6">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-500/25 blur-3xl transition-opacity duration-500 group-hover:opacity-100 sm:opacity-70"
                 />
                 <div className="relative h-44 overflow-hidden rounded-2xl bg-gradient-to-b from-white/[0.03] to-transparent sm:h-52">
-                  {card.art}
+                  {card.image ? (
+                    <SmartImage src={card.image} alt={card.imageAlt} fill sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
+                  ) : (
+                    ARTS[i % ARTS.length]
+                  )}
                 </div>
                 <div className="relative mt-6">
                   <h3 className="text-xl font-semibold tracking-tight text-cream sm:text-2xl">{card.title}</h3>

@@ -3,12 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowUpRight } from "lucide-react";
 import { Markdown } from "@/components/content/Markdown";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
-import { FoundersSection } from "@/components/sections/FoundersSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { servicePageLinks } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -23,14 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   await connection();
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const { pages } = content;
   const crumbs: Crumb[] = [
     { name: "Home", path: "/" },
     { name: "About", path: PATH },
   ];
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -64,9 +63,8 @@ export default async function AboutPage() {
           </aside>
         </div>
       </section>
-
-      <FoundersSection />
-      <ContactCta />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.about} content={content} main={main} />;
 }

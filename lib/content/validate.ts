@@ -46,8 +46,10 @@ export function toSlug(value: string) {
 }
 
 /** Value used when a field is missing from older saved data. */
-function emptyValue(field: FieldDef): unknown {
+export function emptyValue(field: FieldDef): unknown {
   switch (field.type) {
+    case "select":
+      return field.options?.[0]?.value ?? "";
     case "number":
       return 0;
     case "boolean":
@@ -68,6 +70,8 @@ function validateField(field: FieldDef, value: unknown, path: string): unknown {
     case "markdown":
     case "url":
     case "image":
+    case "media":
+    case "select":
     case "date": {
       if (typeof value !== "string") throw new ContentValidationError(`${field.label} must be text`, path);
       let v = field.type === "markdown" ? value.replace(/\r\n/g, "\n").trim() : value.trim();
@@ -76,7 +80,11 @@ function validateField(field: FieldDef, value: unknown, path: string): unknown {
       if (field.type === "url" && !isSafeUrl(v)) {
         throw new ContentValidationError(`${field.label} must be a full https:// URL, a /path or a #anchor`, path);
       }
-      if (field.type === "image" && !isSafeMediaUrl(v)) {
+      if (field.type === "select") {
+        const options = field.options ?? [];
+        return options.some((o) => o.value === v) ? v : (options[0]?.value ?? "");
+      }
+      if ((field.type === "image" || field.type === "media") && !isSafeMediaUrl(v)) {
         throw new ContentValidationError(`${field.label} must be an https:// URL or a /path`, path);
       }
       if (field.type === "date" && v !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))) {
@@ -112,7 +120,7 @@ function validateField(field: FieldDef, value: unknown, path: string): unknown {
   }
 }
 
-function validateObject(fields: FieldDef[], value: unknown, path: string) {
+export function validateObject(fields: FieldDef[], value: unknown, path: string) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new ContentValidationError("Expected an object", path);
   }

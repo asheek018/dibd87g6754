@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Digital Inventory BD — website
 
-## Getting Started
+Next.js 16 (App Router) · Tailwind CSS 4 · Drizzle ORM + Neon Postgres · Better Auth · UploadThing.
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local     # fill in the values (see the comments in the file)
+npm run db:push                # creates / updates the database tables
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run `npm run db:push` again after every update that changes `db/schema.ts`
+(this version adds the `media` table for the media library).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To make yourself an admin, sign up on the site, then in Neon run:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+UPDATE "user" SET role = 'admin' WHERE email = 'you@example.com';
+```
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled connection string |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sign-in |
+| `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` | Public address of the site (canonical URLs, sitemap) |
+| `UPLOADTHING_TOKEN` | Image and video uploads (UploadThing dashboard → API Keys) |
+| `GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, … | Optional SEO and analytics, see `.env.example` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+On Vercel, add the same variables under **Project → Settings → Environment
+Variables**, then redeploy.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Managing the website (Dashboard)
 
-## Deploy on Vercel
+Sign in as an admin and open `/dashboard`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Pages & layout**: every page is a stack of blocks.
+  - Built-in pages (Homepage, About, Services, every service page, Case studies,
+    Blog, every article, Contact) can be re-ordered, and blocks can be hidden or
+    added anywhere.
+  - Block types: heading, text (Markdown), image, image + text, gallery, video
+    (upload or YouTube), cards, text columns, numbers, questions & answers, call
+    to action, logos, contact form, Google map, spacer, and any ready-made website
+    section (pricing, testimonials, FAQ…).
+  - **New page** creates your own pages at `/your-address`, with SEO settings and
+    options to show them in the header or footer menu.
+- **Website content**: texts, lists and images of every section: company and
+  contact details, social links, WhatsApp, menus, section headings, hero,
+  services, service pages, case studies, pricing, testimonials, FAQ, blog posts,
+  SEO and business info.
+- **Media library**: upload images and videos (UploadThing), add alt text, copy
+  URLs, delete. Every image field in the dashboard can upload directly or pick
+  from the library.
+- **Messages**: enquiries from the contact form and the contact popup.
+- **Users**: change roles, ban or delete users.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Contact popup, WhatsApp and calls
+
+- These open the contact popup (form, WhatsApp chat, direct call):
+  - "Get started" on pricing plans.
+  - "Learn more" on service cards.
+  - The header button.
+  - Any button linked to `/contact`.
+  - Block buttons set to "Open the contact popup".
+- The WhatsApp number, greeting, phone number, social links and the floating
+  WhatsApp button are edited in **Website content → Company & contact**.
+
+## Scripts
+
+`npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` ·
+`npm run db:generate` · `npm run db:push` · `npm run db:studio`

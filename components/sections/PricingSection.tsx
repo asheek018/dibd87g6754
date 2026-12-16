@@ -3,22 +3,22 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
-import { useCart } from "@/components/layout/SiteShell";
-import { Button } from "@/components/ui/Button";
+import { ContactButton } from "@/components/contact/ContactButton";
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
-import type { PlanItem } from "@/lib/content/types";
+import type { HeadingsContent, PlanItem } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 type BillingPeriod = "monthly" | "yearly";
 
 type PricingProps = {
   plans: PlanItem[];
+  headings: HeadingsContent;
 };
 
 const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function PricingSection({ plans }: PricingProps) {
-  const { selectPlan } = useCart();
+export function PricingSection({ plans, headings }: PricingProps) {
   const [billing, setBilling] = useState<BillingPeriod>("monthly");
   // Largest yearly discount across plans, e.g. "Save up to 40%".
   const maxSaving = plans.reduce((best, p) => {
@@ -34,12 +34,9 @@ export function PricingSection({ plans }: PricingProps) {
         <SectionHeading
           id="pricing-title"
           align="center"
-          eyebrow="Pricing"
-          title={
-            <>
-              Choose a <span className="accent">plan</span> that works for you
-            </>
-          }
+          eyebrow={headings.pricingEyebrow}
+          title={<AccentText text={headings.pricingTitle} />}
+          intro={headings.pricingIntro || undefined}
         />
 
         <Reveal delay={0.08} className="mt-10 flex justify-center">
@@ -128,13 +125,14 @@ export function PricingSection({ plans }: PricingProps) {
                     </ul>
 
                     <div className="mt-auto pt-8">
-                      <Button
+                      <ContactButton
                         variant={popular ? "secondary" : "primary"}
                         className="w-full justify-between"
-                        onClick={() => selectPlan({ id: plan.id, name: plan.name, price, period: billing })}
+                        plan={`${plan.name} plan (${billing})`}
+                        source="pricing"
                       >
                         Get started
-                      </Button>
+                      </ContactButton>
                     </div>
                   </article>
                 </div>

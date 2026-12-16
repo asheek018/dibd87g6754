@@ -10,6 +10,8 @@ export type FieldType =
   | "markdown"
   | "url"
   | "image"
+  | "media"
+  | "select"
   | "date"
   | "number"
   | "boolean"
@@ -30,6 +32,10 @@ export type FieldDef = {
   optional?: boolean;
   /** Normalise to a lowercase URL slug (letters, numbers and dashes). */
   slug?: boolean;
+  /** For `select` fields: the allowed values. The first is the default. */
+  options?: { value: string; label: string }[];
+  /** Show this field only when another field of the same form has one of these values. */
+  showIf?: { field: string; values: string[] };
 };
 
 export type SectionDef = {
@@ -69,6 +75,15 @@ const SEO_DESCRIPTION: FieldDef = {
 const BODY_HELP =
   "Markdown: ## Heading, ### Subheading, **bold**, *italic*, [link](/contact), - list item, ![alt text](image URL). Put a video on its own line as @[video](URL).";
 
+function headingFields(prefix: string, label: string, withIntro = true): FieldDef[] {
+  const fields: FieldDef[] = [
+    { name: `${prefix}Eyebrow`, label: `${label} — small label`, type: "text", maxLength: 40 },
+    { name: `${prefix}Title`, label: `${label} — heading`, type: "text", maxLength: 200 },
+  ];
+  if (withIntro) fields.push({ name: `${prefix}Intro`, label: `${label} — intro (optional)`, type: "textarea", maxLength: 300, optional: true });
+  return fields;
+}
+
 function pageFields(prefix: string, label: string, withIntro = true): FieldDef[] {
   const fields: FieldDef[] = [
     { name: `${prefix}Title`, label: `${label} — SEO title`, type: "text", maxLength: 90 },
@@ -94,9 +109,91 @@ export const SECTIONS: SectionDef[] = [
       { name: "tagline", label: "Tagline", type: "text", maxLength: 160 },
       { name: "description", label: "Short description (SEO)", type: "textarea", maxLength: 300 },
       { name: "email", label: "Email", type: "text", maxLength: 120 },
-      { name: "phone", label: "Phone", type: "text", maxLength: 40 },
+      { name: "phone", label: "Phone (for the Call button)", type: "text", maxLength: 40 },
+      { name: "whatsapp", label: "WhatsApp number", type: "text", maxLength: 40, optional: true, help: "Any format, e.g. 01957-159967 or +880 1957-159967." },
+      {
+        name: "whatsappMessage",
+        label: "WhatsApp greeting (pre-filled message)",
+        type: "text",
+        maxLength: 200,
+        optional: true,
+      },
+      { name: "floatingWhatsapp", label: "Show the floating WhatsApp button on every page", type: "boolean" },
       { name: "office", label: "Office location (as shown on the site)", type: "text", maxLength: 200 },
+      { name: "facebook", label: "Facebook page URL", type: "url", maxLength: 300, optional: true },
+      { name: "instagram", label: "Instagram URL", type: "url", maxLength: 300, optional: true },
+      { name: "linkedin", label: "LinkedIn URL", type: "url", maxLength: 300, optional: true },
+      { name: "youtube", label: "YouTube URL", type: "url", maxLength: 300, optional: true },
       { name: "copyright", label: "Copyright line", type: "text", maxLength: 200 },
+    ],
+  },
+  {
+    key: "navigation",
+    title: "Menus",
+    description: "Links in the header menu and footer. Custom pages can also add themselves to the menu.",
+    kind: "object",
+    fields: [
+      {
+        name: "header",
+        label: "Header menu",
+        type: "list",
+        itemTitleField: "label",
+        fields: [
+          { name: "label", label: "Label", type: "text", maxLength: 40 },
+          { name: "href", label: "Link (e.g. /services or /#pricing)", type: "url", maxLength: 300 },
+        ],
+      },
+      { name: "headerCtaLabel", label: "Header button label (opens the contact popup)", type: "text", maxLength: 30 },
+      {
+        name: "footerCompany",
+        label: "Footer — Company links",
+        type: "list",
+        itemTitleField: "label",
+        fields: [
+          { name: "label", label: "Label", type: "text", maxLength: 40 },
+          { name: "href", label: "Link", type: "url", maxLength: 300 },
+        ],
+      },
+      {
+        name: "footerResources",
+        label: "Footer — Resources links",
+        type: "list",
+        itemTitleField: "label",
+        fields: [
+          { name: "label", label: "Label", type: "text", maxLength: 40 },
+          { name: "href", label: "Link", type: "url", maxLength: 300 },
+        ],
+      },
+    ],
+  },
+  {
+    key: "headings",
+    title: "Section headings",
+    description: "Small label, heading and intro of each homepage section. Wrap words in *asterisks* to highlight them.",
+    kind: "object",
+    fields: [
+      ...headingFields("why", "Why choose us", false),
+      ...headingFields("services", "Services"),
+      ...headingFields("work", "Case studies"),
+      ...headingFields("pricing", "Pricing"),
+      ...headingFields("testimonials", "Testimonials"),
+      ...headingFields("faq", "FAQ"),
+      ...headingFields("blog", "Blog"),
+    ],
+  },
+  {
+    key: "why",
+    title: "Why choose us",
+    description: "The cards under “Why choose us”. Leave a card's image empty to keep its built-in illustration.",
+    kind: "list",
+    itemLabel: "card",
+    itemTitleField: "title",
+    fields: [
+      ID,
+      { name: "title", label: "Title", type: "text", maxLength: 100 },
+      { name: "text", label: "Text", type: "textarea", maxLength: 300 },
+      { name: "image", label: "Image (optional)", type: "image", maxLength: 500, optional: true },
+      { name: "imageAlt", label: "Image description (alt text)", type: "text", maxLength: 160, optional: true },
     ],
   },
   {
@@ -157,9 +254,11 @@ export const SECTIONS: SectionDef[] = [
       { name: "titleEnd", label: "Title — end", type: "text", maxLength: 80 },
       { name: "subtitle", label: "Subtitle", type: "textarea", maxLength: 300 },
       { name: "primaryCtaLabel", label: "Primary button label", type: "text", maxLength: 40 },
-      { name: "primaryCtaHref", label: "Primary button link", type: "url", maxLength: 300 },
+      { name: "primaryCtaHref", label: "Primary button link (/contact opens the contact popup)", type: "url", maxLength: 300 },
       { name: "secondaryCtaLabel", label: "Secondary button label", type: "text", maxLength: 40 },
       { name: "secondaryCtaHref", label: "Secondary button link", type: "url", maxLength: 300 },
+      { name: "backgroundImage", label: "Background image (optional)", type: "image", maxLength: 500, optional: true },
+      { name: "capabilities", label: "Scrolling strip under the hero", type: "stringList", maxLength: 60, optional: true },
     ],
   },
   {
@@ -311,7 +410,7 @@ export const SECTIONS: SectionDef[] = [
       { name: "titleHighlight2", label: "Title — highlight 2", type: "text", maxLength: 80 },
       { name: "subtitle", label: "Subtitle", type: "textarea", maxLength: 300 },
       { name: "buttonLabel", label: "Button label", type: "text", maxLength: 40 },
-      { name: "buttonHref", label: "Button link", type: "url", maxLength: 300 },
+      { name: "buttonHref", label: "Button link (/contact opens the contact popup)", type: "url", maxLength: 300 },
     ],
   },
 ];

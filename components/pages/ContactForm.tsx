@@ -21,8 +21,12 @@ export function ContactForm({ services, defaultService = "" }: { services: strin
     const email = String(data.email ?? "").trim();
     const message = String(data.message ?? "").trim();
     if (name.length < 2) return setStatus({ type: "error", message: "Please enter your name." });
-    if (!email.includes("@")) return setStatus({ type: "error", message: "Please enter a valid email address." });
-    if (message.length < 10) return setStatus({ type: "error", message: "Please tell us a little more (at least 10 characters)." });
+    const phone = String(data.phone ?? "").trim();
+    if (!email.includes("@") && phone.replace(/\D/g, "").length < 7) {
+      return setStatus({ type: "error", message: "Please add a phone/WhatsApp number or an email so we can reply." });
+    }
+    if (email && !email.includes("@")) return setStatus({ type: "error", message: "Please enter a valid email address." });
+    if (!message) return setStatus({ type: "error", message: "Please tell us a little about what you need." });
 
     setStatus({ type: "loading" });
     const res = await fetch("/api/contact", {
@@ -64,7 +68,7 @@ export function ContactForm({ services, defaultService = "" }: { services: strin
       </div>
       <div className="space-y-1.5">
         <label htmlFor="contact-email" className={labelClass}>
-          Email
+          Email <span className="text-subtle">(optional if you add a phone)</span>
         </label>
         <input
           id="contact-email"
@@ -73,14 +77,13 @@ export function ContactForm({ services, defaultService = "" }: { services: strin
           inputMode="email"
           autoComplete="email"
           spellCheck={false}
-          required
           className={inputClass}
           placeholder="you@company.com"
         />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="contact-phone" className={labelClass}>
-          Phone / WhatsApp <span className="text-subtle">(optional)</span>
+          Phone / WhatsApp
         </label>
         <input id="contact-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className={inputClass} placeholder="+880…" />
       </div>

@@ -5,7 +5,7 @@ import { Analytics } from "@/components/analytics/Analytics";
 import { PublicChrome } from "@/components/layout/PublicChrome";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { servicePageLinks } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { NO_INDEX, SITE_URL } from "@/lib/site";
@@ -76,7 +76,12 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection();
-  const content = await getSiteContent();
+  const { content, customPages } = await getSiteData();
+  const published = customPages.filter((p) => p.published);
+  const extraLinks = {
+    header: published.filter((p) => p.showInHeader).map((p) => ({ label: p.navLabel || p.title, href: `/${p.slug}` })),
+    footer: published.filter((p) => p.showInFooter).map((p) => ({ label: p.navLabel || p.title, href: `/${p.slug}` })),
+  };
 
   return (
     <html
@@ -91,7 +96,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </noscript>
         {/* Organization + WebSite once per page; pages add their own WebPage, Service, Article… nodes. */}
         <JsonLd data={[organizationSchema(content), websiteSchema(content)]} />
-        <PublicChrome brand={content.brand} services={servicePageLinks(content)}>
+        <PublicChrome
+          brand={content.brand}
+          navigation={content.navigation}
+          services={servicePageLinks(content)}
+          extraLinks={extraLinks}
+        >
           {children}
         </PublicChrome>
         <Analytics />

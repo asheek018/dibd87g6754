@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
 import { PageHero } from "@/components/layout/PageHero";
-import { ContactCta } from "@/components/pages/ContactCta";
 import { BlogSection } from "@/components/sections/BlogSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { publishedPosts } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, itemListSchema, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BlogIndexPage() {
   await connection();
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const { pages } = content;
   const posts = publishedPosts(content);
   const crumbs: Crumb[] = [
@@ -28,7 +28,7 @@ export default async function BlogIndexPage() {
     { name: "Blog", path: PATH },
   ];
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -47,7 +47,8 @@ export default async function BlogIndexPage() {
           )}
         </div>
       </section>
-      <ContactCta />
     </>
   );
+
+  return <BlockRenderer blocks={layouts.blog} content={content} main={main} />;
 }

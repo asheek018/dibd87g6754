@@ -1,3 +1,4 @@
+import { CAPABILITIES } from "@/lib/constants";
 import type { SiteContent } from "./types";
 import { DEFAULT_BLOG_POSTS, DEFAULT_SERVICE_PAGES } from "./default-pages";
 
@@ -15,10 +16,67 @@ export const DEFAULT_CONTENT: SiteContent = {
     description:
       "Digital Inventory BD is a digital marketing agency in Bangladesh for SEO, social media, Facebook and Google Ads, content, websites and branding.",
     email: "hello@example.com",
-    phone: "+880 1XXX-XXXXXX",
+    phone: "+880 1957-159967",
     office: "Bangladesh",
     copyright: "© Digital Inventory BD. All rights reserved.",
+    whatsapp: "+880 1957-159967",
+    whatsappMessage: "Hi Digital Inventory BD, I'd like to know more about your services.",
+    facebook: "https://www.facebook.com/Digital.Inventory.BD/",
+    instagram: "https://www.instagram.com/digital_inventory",
+    linkedin: "https://www.linkedin.com/company/digitalinventorybd/",
+    youtube: "",
+    floatingWhatsapp: true,
   },
+  navigation: {
+    header: [
+      { label: "About", href: "/about" },
+      { label: "Services", href: "/services" },
+      { label: "Work", href: "/case-studies" },
+      { label: "Pricing", href: "/#pricing" },
+      { label: "Insights", href: "/blog" },
+    ],
+    headerCtaLabel: "Book a call",
+    footerCompany: [
+      { label: "About us", href: "/about" },
+      { label: "Services", href: "/services" },
+      { label: "Case studies", href: "/case-studies" },
+      { label: "Pricing", href: "/#pricing" },
+      { label: "Contact", href: "/contact" },
+    ],
+    footerResources: [
+      { label: "Blog", href: "/blog" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Log in", href: "/login" },
+    ],
+  },
+  headings: {
+    whyEyebrow: "Why choose us",
+    whyTitle: "We partner with ambitious teams *at home and abroad*, helping them *grow their brands* and their business *online.*",
+    servicesEyebrow: "Services",
+    servicesTitle: "What *you* get",
+    servicesIntro: "Strategy and execution under one roof, shaped around your brand, tone and audience.",
+    workEyebrow: "Case studies",
+    workTitle: "Proven *results*",
+    workIntro: "Real campaigns, measurable outcomes and marketing systems built to scale.",
+    pricingEyebrow: "Pricing",
+    pricingTitle: "Choose a *plan* that works for you",
+    pricingIntro: "",
+    testimonialsEyebrow: "Testimonials",
+    testimonialsTitle: "What our *clients* say",
+    testimonialsIntro: "Feedback from the teams we work with.",
+    faqEyebrow: "FAQ",
+    faqTitle: "Frequently *asked* questions",
+    faqIntro: "",
+    blogEyebrow: "Insights",
+    blogTitle: "Insights that *drive* growth",
+    blogIntro: "Data-backed marketing insights, brand-building strategies and growth tactics.",
+  },
+  why: [
+    { id: "data", title: "We use real data, not guesswork", text: "Every campaign is tracked, tested and optimized against numbers that matter.", image: "", imageAlt: "" },
+    { id: "reporting", title: "Transparent reporting", text: "Clear monthly reports and no hidden fees.", image: "", imageAlt: "" },
+    { id: "industries", title: "Experience across industries", text: "Playbooks proven across the sectors our clients work in.", image: "", imageAlt: "" },
+    { id: "client-first", title: "Client-first approach", text: "Your goals become our KPIs, from day one.", image: "", imageAlt: "" },
+  ],
   seo: {
     siteTitle: "Digital Inventory BD",
     defaultDescription:
@@ -35,7 +93,11 @@ export const DEFAULT_CONTENT: SiteContent = {
     ogImage: "",
     ogImageAlt: "",
     twitterHandle: "",
-    sameAs: [],
+    sameAs: [
+      "https://www.facebook.com/Digital.Inventory.BD/",
+      "https://www.instagram.com/digital_inventory",
+      "https://www.linkedin.com/company/digitalinventorybd/",
+    ],
     logo: "",
     businessType: "ProfessionalService",
     legalName: "",
@@ -114,6 +176,8 @@ Tell us about your business and goals on our [contact page](/contact). We will r
     primaryCtaHref: "/#pricing",
     secondaryCtaLabel: "Book a Call",
     secondaryCtaHref: "/contact",
+    backgroundImage: "",
+    capabilities: [...CAPABILITIES],
   },
   services: [
     {

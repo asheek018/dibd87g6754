@@ -44,7 +44,7 @@ export function organizationSchema(content: SiteContent): Json {
     image: logo,
     email: isRealEmail(brand.email) ? brand.email : "",
     telephone: isRealPhone(brand.phone) ? brand.phone : "",
-    sameAs: seo.sameAs,
+    sameAs: Array.from(new Set([brand.facebook, brand.instagram, brand.linkedin, brand.youtube, ...seo.sameAs].filter(Boolean))),
     areaServed: seo.areaServed.map((name) => ({ "@type": name === "Bangladesh" ? "Country" : "Place", name })),
   };
 

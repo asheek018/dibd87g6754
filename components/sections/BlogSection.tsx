@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { formatDate } from "@/lib/content/queries";
-import type { BlogPostItem } from "@/lib/content/types";
+import type { BlogPostItem, HeadingsContent } from "@/lib/content/types";
 import { ROUTES } from "@/lib/site";
 
 export function BlogSection({
   posts,
   heading = true,
   headingLevel = "h3",
+  headings,
 }: {
   posts: BlogPostItem[];
   heading?: boolean;
   headingLevel?: "h2" | "h3";
+  headings?: HeadingsContent;
 }) {
   if (posts.length === 0) return null;
   const Title = headingLevel;
@@ -21,16 +24,12 @@ export function BlogSection({
     <section id="blog" aria-labelledby={heading ? "blog-title" : undefined} className={heading ? "section-y relative" : "relative"}>
       <div className={heading ? "container-x" : undefined}>
         {heading && (
-        <SectionHeading
-          id="blog-title"
-          eyebrow="Insights"
-          title={
-            <>
-              Insights that <span className="accent">drive</span> growth
-            </>
-          }
-          intro="Data-backed marketing insights, brand-building strategies and growth tactics."
-        />
+          <SectionHeading
+            id="blog-title"
+            eyebrow={headings?.blogEyebrow ?? "Insights"}
+            title={<AccentText text={headings?.blogTitle ?? "Insights that *drive* growth"} />}
+            intro={headings ? headings.blogIntro || undefined : undefined}
+          />
         )}
 
         <div className={`${heading ? "mt-14 " : ""}grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3`}>

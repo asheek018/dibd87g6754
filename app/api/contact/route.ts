@@ -29,8 +29,10 @@ export async function POST(req: Request) {
   const message = field(body, "message", 5000);
 
   if (name.length < 2) return NextResponse.json({ error: "Please enter your name." }, { status: 422 });
-  if (!EMAIL.test(email)) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 422 });
-  if (message.length < 10) return NextResponse.json({ error: "Please tell us a little more (at least 10 characters)." }, { status: 422 });
+  if (email && !EMAIL.test(email)) return NextResponse.json({ error: "Please enter a valid email address." }, { status: 422 });
+  if (!email && phone.replace(/\D/g, "").length < 7) {
+    return NextResponse.json({ error: "Please add a phone/WhatsApp number or an email so we can reply." }, { status: 422 });
+  }
 
   try {
     await db.insert(contactMessage).values({
@@ -40,7 +42,7 @@ export async function POST(req: Request) {
       phone: phone || null,
       company: company || null,
       service: service || null,
-      message,
+      message: message || "(No message — please get in touch.)",
     });
   } catch (error) {
     console.error("[api/contact] insert failed", error);

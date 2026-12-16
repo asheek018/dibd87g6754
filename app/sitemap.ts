@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { hasCaseStudyPage, publishedPosts } from "@/lib/content/queries";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteData } from "@/lib/content/store";
 import { absoluteUrl, NO_INDEX, ROUTES } from "@/lib/site";
 
 /**
@@ -12,7 +12,7 @@ import { absoluteUrl, NO_INDEX, ROUTES } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   if (NO_INDEX) return [];
-  const content = await getSiteContent();
+  const { content, customPages } = await getSiteData();
   const posts = publishedPosts(content);
   const latestPost = posts[0]?.updatedAt || posts[0]?.publishedAt;
 
@@ -33,5 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(ROUTES.blog, 0.8, "weekly", latestPost),
     ...posts.map((p) => entry(ROUTES.post(p.id), 0.7, "monthly", p.updatedAt || p.publishedAt)),
     entry(ROUTES.contact, 0.8, "yearly"),
+    ...customPages.filter((p) => p.published).map((p) => entry(`/${p.slug}`, 0.6, "monthly", p.updatedAt.slice(0, 10))),
   ];
 }

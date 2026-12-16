@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { ContactButton } from "@/components/contact/ContactButton";
 import { UserMenu } from "@/components/layout/UserMenu";
-import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
-import { NAV_LINKS } from "@/lib/constants";
+import type { NavLink } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 type HeaderProps = {
   brandName: string;
-  cartCount?: number;
-  onOpenCart?: () => void;
+  links: NavLink[];
+  ctaLabel: string;
 };
 
 // Scroll position as an external store (no setState inside effects).
@@ -24,7 +24,7 @@ function subscribeToScroll(onChange: () => void) {
 const getIsScrolled = () => window.scrollY > 24;
 const getIsScrolledOnServer = () => false;
 
-export function Header({ brandName, cartCount = 0, onOpenCart }: HeaderProps) {
+export function Header({ brandName, links, ctaLabel }: HeaderProps) {
   const scrolled = useSyncExternalStore(subscribeToScroll, getIsScrolled, getIsScrolledOnServer);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -62,8 +62,8 @@ export function Header({ brandName, cartCount = 0, onOpenCart }: HeaderProps) {
 
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
+            {links.map((link) => (
+              <li key={`${link.href}-${link.label}`}>
                 <Link
                   href={link.href}
                   className="rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-cream"
@@ -76,29 +76,17 @@ export function Header({ brandName, cartCount = 0, onOpenCart }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenCart}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-white/[0.06] hover:text-cream"
-            aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
-          >
-            <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
-            {cartCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sand px-1 text-[10px] font-bold text-brand-700">
-                {cartCount}
-              </span>
-            )}
-          </button>
-
           <div className="hidden md:block">
             <UserMenu />
           </div>
 
-          <div className="hidden sm:block">
-            <Button href="/contact" variant="secondary">
-              Book a call
-            </Button>
-          </div>
+          {ctaLabel && (
+            <div className="hidden sm:block">
+              <ContactButton variant="secondary" source="header">
+                {ctaLabel}
+              </ContactButton>
+            </div>
+          )}
 
           <button
             type="button"
@@ -125,8 +113,8 @@ export function Header({ brandName, cartCount = 0, onOpenCart }: HeaderProps) {
           >
             <nav aria-label="Mobile">
               <ul className="grid gap-1">
-                {NAV_LINKS.map((link) => (
-                  <li key={link.href}>
+                {links.map((link) => (
+                  <li key={`${link.href}-${link.label}`}>
                     <Link
                       href={link.href}
                       onClick={() => setMenuOpen(false)}
@@ -143,9 +131,13 @@ export function Header({ brandName, cartCount = 0, onOpenCart }: HeaderProps) {
               <div className="md:hidden">
                 <UserMenu variant="mobile" />
               </div>
-              <Button href="/contact" variant="secondary" className="w-full sm:hidden">
-                Book a call
-              </Button>
+              {ctaLabel && (
+                <div className="sm:hidden" onClickCapture={() => setMenuOpen(false)}>
+                  <ContactButton variant="secondary" className="w-full" source="mobile_menu">
+                    {ctaLabel}
+                  </ContactButton>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

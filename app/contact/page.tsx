@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { BlockRenderer } from "@/components/blocks/BlockRenderer";
+import { QuickContact } from "@/components/contact/QuickContact";
+import { SocialLinks } from "@/components/contact/SocialLinks";
 import { PageHero } from "@/components/layout/PageHero";
 import { ContactForm } from "@/components/pages/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isRealEmail, isRealPhone, telHref } from "@/lib/contact-info";
-import { getSiteContent } from "@/lib/content/store";
+import { getSiteContent, getSiteData } from "@/lib/content/store";
 import { breadcrumbSchema, hasPhysicalAddress, webPageSchema, type Crumb } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { ROUTES } from "@/lib/site";
@@ -29,10 +32,11 @@ function isGoogleMapsEmbed(url: string) {
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
-  const content = await getSiteContent();
+  const { content, layouts } = await getSiteData();
   const { pages, brand, seo } = content;
   const params = await searchParams;
   const plan = typeof params.plan === "string" ? params.plan.slice(0, 120) : "";
+  const service = typeof params.service === "string" ? params.service.slice(0, 120) : "";
   const crumbs: Crumb[] = [
     { name: "Home", path: "/" },
     { name: "Contact", path: PATH },
@@ -42,7 +46,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     : brand.office;
   const serviceNames = content.servicePages.map((s) => s.name);
 
-  return (
+  const main = (
     <>
       <JsonLd
         data={[
@@ -56,9 +60,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className="container-x grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="gradient-border relative p-6 sm:p-8 lg:col-span-7">
             <h2 className="text-2xl font-semibold tracking-tight text-cream">Send us a message</h2>
-            <p className="mt-2 text-muted">{plan ? `You selected: ${plan}. ` : ""}Fields marked optional can be left empty.</p>
+            <p className="mt-2 text-muted">{plan ? `You selected: ${plan}. ` : ""}Add a phone/WhatsApp number or an email so we can reply.</p>
             <div className="mt-6">
-              <ContactForm services={serviceNames} defaultService={plan ? `Plan: ${plan}` : ""} />
+              <ContactForm services={serviceNames} defaultService={plan ? `Plan: ${plan}` : service} />
             </div>
           </div>
 
@@ -67,6 +71,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <h2 id="contact-details-title" className="text-xl font-semibold text-cream">
                 {brand.name}
               </h2>
+              <div className="mt-5">
+                <QuickContact phoneLabel={brand.phone} source="contact_page" />
+              </div>
               <address className="mt-5 grid gap-4 not-italic text-cream/90">
                 {fullAddress && (
                   <p className="flex items-start gap-3">
@@ -107,6 +114,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                   </p>
                 )}
               </address>
+              <SocialLinks brand={brand} className="mt-6" />
               <p className="mt-6 border-t border-line pt-5 text-sm text-muted">
                 We work with businesses across Bangladesh — in Dhaka, Chattogram, Sylhet, Khulna, Rajshahi and beyond — and with
                 international brands reaching Bangladeshi customers.
@@ -129,4 +137,6 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       </section>
     </>
   );
+
+  return <BlockRenderer blocks={layouts.contact} content={content} main={main} />;
 }

@@ -8,7 +8,9 @@ type Variant = "primary" | "secondary" | "ghost";
 
 type ButtonProps = {
   href?: string;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  target?: string;
+  rel?: string;
   type?: "button" | "submit" | "reset";
   variant?: Variant;
   size?: "md" | "lg";
@@ -44,6 +46,8 @@ export function Button({
   className,
   children,
   disabled,
+  target,
+  rel,
 }: ButtonProps) {
   const s = styles[variant];
   const classes = cn(
@@ -73,7 +77,7 @@ export function Button({
 
   if (href) {
     return (
-      <Link href={href} onClick={onClick} className={classes}>
+      <Link href={href} onClick={onClick} target={target} rel={rel} className={classes}>
         {content}
       </Link>
     );

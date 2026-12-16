@@ -5,9 +5,10 @@ import { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { trackEvent } from "@/lib/analytics";
-import { FOOTER_LINKS } from "@/lib/constants";
-import type { BrandContent } from "@/lib/content/types";
-import { isRealEmail, isRealPhone } from "@/lib/contact-info";
+import { SocialLinks } from "@/components/contact/SocialLinks";
+import { WhatsAppIcon } from "@/components/contact/WhatsAppIcon";
+import type { BrandContent, NavigationContent, NavLink } from "@/lib/content/types";
+import { isRealEmail, isRealPhone, telHref, whatsappHref } from "@/lib/contact-info";
 
 export type FooterServiceLink = { label: string; href: string };
 
@@ -82,9 +83,20 @@ function Newsletter() {
   );
 }
 
-export function Footer({ brand, services = [] }: { brand: BrandContent; services?: FooterServiceLink[] }) {
+export function Footer({
+  brand,
+  navigation,
+  services = [],
+  extraLinks = [],
+}: {
+  brand: BrandContent;
+  navigation: NavigationContent;
+  services?: FooterServiceLink[];
+  extraLinks?: NavLink[];
+}) {
   const showEmail = isRealEmail(brand.email);
   const showPhone = isRealPhone(brand.phone);
+  const wa = whatsappHref(brand.whatsapp, brand.whatsappMessage);
   return (
     <footer className="relative isolate overflow-hidden border-t border-line bg-ink-2">
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -left-40 -z-10 h-[34rem] w-[46rem] rounded-full bg-brand-600/55 blur-[140px]" />
@@ -96,6 +108,7 @@ export function Footer({ brand, services = [] }: { brand: BrandContent; services
               <Logo name={brand.name} />
             </Link>
             <p className="mt-5 max-w-sm text-muted">{brand.tagline}</p>
+            <SocialLinks brand={brand} className="mt-6" />
             <div className="mt-8 max-w-md">
               <Newsletter />
             </div>
@@ -119,8 +132,8 @@ export function Footer({ brand, services = [] }: { brand: BrandContent; services
             <nav aria-label="Company">
               <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-subtle">Company</h3>
               <ul className="mt-5 grid gap-3">
-                {FOOTER_LINKS.company.map((l) => (
-                  <li key={l.href}>
+                {[...navigation.footerCompany, ...extraLinks].map((l) => (
+                  <li key={`${l.href}-${l.label}`}>
                     <Link href={l.href} className="text-cream/85 transition-colors hover:text-sand">
                       {l.label}
                     </Link>
@@ -131,8 +144,8 @@ export function Footer({ brand, services = [] }: { brand: BrandContent; services
             <nav aria-label="Resources">
               <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-subtle">Resources</h3>
               <ul className="mt-5 grid gap-3">
-                {FOOTER_LINKS.resources.map((l) => (
-                  <li key={l.href}>
+                {navigation.footerResources.map((l) => (
+                  <li key={`${l.href}-${l.label}`}>
                     <Link href={l.href} className="text-cream/85 transition-colors hover:text-sand">
                       {l.label}
                     </Link>
@@ -153,9 +166,17 @@ export function Footer({ brand, services = [] }: { brand: BrandContent; services
                 )}
                 {showPhone && (
                   <li>
-                    <a href={`tel:${brand.phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-2 transition-colors hover:text-sand">
+                    <a href={telHref(brand.phone)} className="inline-flex items-center gap-2 transition-colors hover:text-sand">
                       <Phone className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
                       {brand.phone}
+                    </a>
+                  </li>
+                )}
+                {wa && (
+                  <li>
+                    <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-sand">
+                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-brand-300" />
+                      WhatsApp chat
                     </a>
                   </li>
                 )}

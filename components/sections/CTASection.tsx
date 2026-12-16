@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/Button";
+import { CtaButton } from "@/components/contact/ContactButton";
 import { Reveal } from "@/components/ui/Reveal";
 import type { CtaContent } from "@/lib/content/types";
 
@@ -24,9 +24,9 @@ export function CTASection({ cta }: { cta: CtaContent }) {
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-base text-brand-100/80 sm:text-lg">{cta.subtitle}</p>
             <div className="mt-10 flex justify-center">
-              <Button href={cta.buttonHref} variant="secondary" size="lg">
+              <CtaButton href={cta.buttonHref} variant="secondary" size="lg" source="home_cta">
                 {cta.buttonLabel}
-              </Button>
+              </CtaButton>
             </div>
           </div>
         </Reveal>

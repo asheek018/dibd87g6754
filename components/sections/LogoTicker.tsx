@@ -1,13 +1,14 @@
 import { Fragment } from "react";
 import { CAPABILITIES } from "@/lib/constants";
 
-/** Scrolling strip of capabilities under the hero. */
-export function Marquee() {
+/** Scrolling strip of capabilities under the hero (edited in Website content → Hero). */
+export function Marquee({ items: list = CAPABILITIES }: { items?: string[] }) {
+  if (list.length === 0) return null;
   // Rendered twice so the -50% translate loops seamlessly.
-  const items = [...CAPABILITIES, ...CAPABILITIES];
+  const items = [...list, ...list];
   return (
     <div className="marquee relative overflow-hidden border-y border-line bg-ink-2/60 py-5 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-      <p className="sr-only">What we do: {CAPABILITIES.join(", ")}.</p>
+      <p className="sr-only">What we do: {list.join(", ")}.</p>
       <div className="marquee-track flex w-max animate-marquee items-center" aria-hidden="true">
         {items.map((item, i) => (
           <Fragment key={i}>

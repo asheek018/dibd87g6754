@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { SmartImage } from "@/components/ui/SmartImage";
-import type { TestimonialItem } from "@/lib/content/types";
+import type { HeadingsContent, TestimonialItem } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 const INTERVAL = 6500;
 
-export function TestimonialsSection({ testimonials }: { testimonials: TestimonialItem[] }) {
+export function TestimonialsSection({ testimonials, headings }: { testimonials: TestimonialItem[]; headings: HeadingsContent }) {
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const reduce = useReducedMotion();
@@ -32,13 +33,9 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
       <div className="container-x">
         <SectionHeading
           id="testimonials-title"
-          eyebrow="Testimonials"
-          title={
-            <>
-              What our <span className="accent">clients</span> say
-            </>
-          }
-          intro="Feedback from the teams we work with."
+          eyebrow={headings.testimonialsEyebrow}
+          title={<AccentText text={headings.testimonialsTitle} />}
+          intro={headings.testimonialsIntro || undefined}
         />
 
         <Reveal className="mt-14">

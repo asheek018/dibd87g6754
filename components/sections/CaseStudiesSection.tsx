@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { AccentText } from "@/components/ui/AccentText";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { caseStudyHref, hasCaseStudyPage } from "@/lib/content/queries";
-import type { CaseStudyItem } from "@/lib/content/types";
+import type { CaseStudyItem, HeadingsContent } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 function Badges({ study }: { study: CaseStudyItem }) {
@@ -27,7 +28,7 @@ function Badges({ study }: { study: CaseStudyItem }) {
   );
 }
 
-export function CaseStudiesSection({ caseStudies }: { caseStudies: CaseStudyItem[] }) {
+export function CaseStudiesSection({ caseStudies, headings }: { caseStudies: CaseStudyItem[]; headings: HeadingsContent }) {
   const [activeId, setActiveId] = useState(caseStudies[0]?.id ?? "");
   if (caseStudies.length === 0) return null;
   const active = caseStudies.some((c) => c.id === activeId) ? activeId : caseStudies[0].id;
@@ -37,13 +38,9 @@ export function CaseStudiesSection({ caseStudies }: { caseStudies: CaseStudyItem
       <div className="container-x">
         <SectionHeading
           id="work-title"
-          eyebrow="Case studies"
-          title={
-            <>
-              Proven <span className="accent">results</span>
-            </>
-          }
-          intro="Real campaigns, measurable outcomes and marketing systems built to scale."
+          eyebrow={headings.workEyebrow}
+          title={<AccentText text={headings.workTitle} />}
+          intro={headings.workIntro || undefined}
         />
 
         {/* Desktop: expanding panels */}

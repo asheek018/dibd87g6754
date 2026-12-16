@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /* ------------------------------------------------------------------ */
 /* Better Auth tables (core + admin plugin fields)                     */
@@ -134,3 +134,26 @@ export const contactMessage = pgTable(
 );
 
 export type ContactMessage = typeof contactMessage.$inferSelect;
+
+/* ------------------------------------------------------------------ */
+/* Media library: every file uploaded through the dashboard.           */
+/* ------------------------------------------------------------------ */
+
+export const media = pgTable(
+  "media",
+  {
+    id: text("id").primaryKey(),
+    /** UploadThing file key (used to delete the file). */
+    key: text("key").notNull().unique(),
+    url: text("url").notNull(),
+    name: text("name").notNull(),
+    type: text("type").notNull(),
+    size: integer("size").default(0).notNull(),
+    alt: text("alt"),
+    uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("media_created_at_idx").on(table.createdAt)],
+);
+
+export type MediaRow = typeof media.$inferSelect;

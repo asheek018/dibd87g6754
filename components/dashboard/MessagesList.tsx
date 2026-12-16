@@ -72,10 +72,12 @@ export function MessagesList({ messages }: { messages: MessageView[] }) {
                   {m.company && <span className="font-normal text-muted">· {m.company}</span>}
                 </p>
                 <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                  <a href={`mailto:${m.email}`} className="inline-flex items-center gap-1.5 hover:text-cream">
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    {m.email}
-                  </a>
+                  {m.email && (
+                    <a href={`mailto:${m.email}`} className="inline-flex items-center gap-1.5 hover:text-cream">
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      {m.email}
+                    </a>
+                  )}
                   {m.phone && (
                     <a href={`tel:${m.phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-cream">
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />

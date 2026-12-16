@@ -6,6 +6,62 @@ export type BrandContent = {
   phone: string;
   office: string;
   copyright: string;
+  /** WhatsApp number in any format, e.g. "+880 1957-159967". */
+  whatsapp: string;
+  /** Pre-filled text when a visitor opens WhatsApp chat. */
+  whatsappMessage: string;
+  facebook: string;
+  instagram: string;
+  linkedin: string;
+  youtube: string;
+  /** Shows the floating WhatsApp button on every public page. */
+  floatingWhatsapp: boolean;
+};
+
+export type NavLink = { label: string; href: string };
+
+/** Header and footer links. */
+export type NavigationContent = {
+  header: NavLink[];
+  headerCtaLabel: string;
+  footerCompany: NavLink[];
+  footerResources: NavLink[];
+};
+
+/**
+ * Headings of the homepage sections. Wrap words in *asterisks* to show them
+ * in the highlighted italic style, e.g. "What *you* get".
+ */
+export type HeadingsContent = {
+  whyEyebrow: string;
+  whyTitle: string;
+  servicesEyebrow: string;
+  servicesTitle: string;
+  servicesIntro: string;
+  workEyebrow: string;
+  workTitle: string;
+  workIntro: string;
+  pricingEyebrow: string;
+  pricingTitle: string;
+  pricingIntro: string;
+  testimonialsEyebrow: string;
+  testimonialsTitle: string;
+  testimonialsIntro: string;
+  faqEyebrow: string;
+  faqTitle: string;
+  faqIntro: string;
+  blogEyebrow: string;
+  blogTitle: string;
+  blogIntro: string;
+};
+
+/** A "Why choose us" card. Leave the image empty to use the built-in illustration. */
+export type WhyItem = {
+  id: string;
+  title: string;
+  text: string;
+  image: string;
+  imageAlt: string;
 };
 
 /**
@@ -76,6 +132,10 @@ export type HeroContent = {
   primaryCtaHref: string;
   secondaryCtaLabel: string;
   secondaryCtaHref: string;
+  /** Optional background image behind the hero. */
+  backgroundImage: string;
+  /** Words in the scrolling strip under the hero. */
+  capabilities: string[];
 };
 
 export type CtaContent = {
@@ -167,6 +227,9 @@ export type BlogPostItem = {
 
 export type SiteContent = {
   brand: BrandContent;
+  navigation: NavigationContent;
+  headings: HeadingsContent;
+  why: WhyItem[];
   seo: SeoContent;
   pages: PagesContent;
   hero: HeroContent;
